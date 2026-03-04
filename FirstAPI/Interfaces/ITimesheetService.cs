@@ -10,6 +10,7 @@ namespace FirstAPI.Interfaces
         Task<TimesheetResponseDto> GetTimesheetById(int timesheetId);
         Task<IEnumerable<TimesheetResponseDto>> GetTimesheetsByEmployee(int employeeId);
         Task<IEnumerable<TimesheetResponseDto>> GetAllTimesheets();
+        Task<PagedResponseDto<TimesheetResponseDto>> GetTimesheetsPaginated(TimesheetQueryDto query);
         Task<TimesheetResponseDto> ApproveTimesheet(int timesheetId, string reviewedBy);
         Task<TimesheetResponseDto> RejectTimesheet(int timesheetId, string reviewedBy);
     }

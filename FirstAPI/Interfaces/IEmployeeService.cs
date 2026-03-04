@@ -7,6 +7,7 @@ namespace FirstAPI.Interfaces
         Task<EmployeeProfileDto> GetEmployeeProfile(int employeeId);
         Task<EmployeeProfileDto> GetEmployeeByUsername(string username);
         Task<IEnumerable<EmployeeProfileDto>> GetAllEmployees();
+        Task<PagedResponseDto<EmployeeProfileDto>> GetEmployeesPaginated(EmployeeQueryDto query);
         Task<EmployeeProfileDto> UpdateEmployee(int employeeId, EmployeeUpdateDto dto);
         Task<EmployeeProfileDto> DeleteEmployee(int employeeId);
     }

@@ -131,6 +131,84 @@ namespace FirstAPI.Services
             return timesheets.Select(MapToDto);
         }
 
+        public async Task<PagedResponseDto<TimesheetResponseDto>> GetTimesheetsPaginated(TimesheetQueryDto query)
+        {
+            IQueryable<Timesheet> queryable = _timesheetRepository.GetQueryable()
+                .Include(t => t.Employee)
+                .Include(t => t.Project);
+
+            // Apply filters
+            if (query.EmployeeId.HasValue)
+            {
+                queryable = queryable.Where(t => t.EmployeeId == query.EmployeeId.Value);
+            }
+
+            if (query.ProjectId.HasValue)
+            {
+                queryable = queryable.Where(t => t.ProjectId == query.ProjectId.Value);
+            }
+
+            if (query.StartDate.HasValue)
+            {
+                queryable = queryable.Where(t => t.Date >= query.StartDate.Value);
+            }
+
+            if (query.EndDate.HasValue)
+            {
+                queryable = queryable.Where(t => t.Date <= query.EndDate.Value);
+            }
+
+            if (!string.IsNullOrEmpty(query.Status))
+            {
+                if (Enum.TryParse<TimesheetStatus>(query.Status, true, out var status))
+                {
+                    queryable = queryable.Where(t => t.Status == status);
+                }
+            }
+
+            // Apply sorting
+            if (!string.IsNullOrEmpty(query.SortBy))
+            {
+                queryable = query.SortBy.ToLower() switch
+                {
+                    "date" => query.SortDescending
+                        ? queryable.OrderByDescending(t => t.Date)
+                        : queryable.OrderBy(t => t.Date),
+                    "hoursworked" => query.SortDescending
+                        ? queryable.OrderByDescending(t => t.HoursWorked)
+                        : queryable.OrderBy(t => t.HoursWorked),
+                    "status" => query.SortDescending
+                        ? queryable.OrderByDescending(t => t.Status)
+                        : queryable.OrderBy(t => t.Status),
+                    "submittedat" => query.SortDescending
+                        ? queryable.OrderByDescending(t => t.SubmittedAt)
+                        : queryable.OrderBy(t => t.SubmittedAt),
+                    _ => queryable.OrderByDescending(t => t.Date)
+                };
+            }
+            else
+            {
+                queryable = queryable.OrderByDescending(t => t.Date);
+            }
+
+            // Get total count before pagination
+            var totalRecords = await queryable.CountAsync();
+
+            // Apply pagination
+            var timesheets = await queryable
+                .Skip((query.PageNumber - 1) * query.PageSize)
+                .Take(query.PageSize)
+                .ToListAsync();
+
+            var timesheetDtos = timesheets.Select(MapToDto).ToList();
+
+            return new PagedResponseDto<TimesheetResponseDto>(
+                timesheetDtos,
+                query.PageNumber,
+                query.PageSize,
+                totalRecords);
+        }
+
         public async Task<TimesheetResponseDto> ApproveTimesheet(int timesheetId, string reviewedBy)
         {
             var timesheet = await _timesheetRepository.Get(timesheetId);

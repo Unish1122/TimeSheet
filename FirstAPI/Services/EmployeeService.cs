@@ -47,6 +47,77 @@ namespace FirstAPI.Services
             return _mapper.Map<IEnumerable<EmployeeProfileDto>>(employees);
         }
 
+        public async Task<PagedResponseDto<EmployeeProfileDto>> GetEmployeesPaginated(EmployeeQueryDto query)
+        {
+            var queryable = _employeeRepository.GetQueryable();
+
+            // Apply filters
+            if (!string.IsNullOrEmpty(query.Department))
+            {
+                queryable = queryable.Where(e => e.Department == query.Department);
+            }
+
+            if (!string.IsNullOrEmpty(query.JobTitle))
+            {
+                queryable = queryable.Where(e => e.JobTitle == query.JobTitle);
+            }
+
+            if (!string.IsNullOrEmpty(query.SearchTerm))
+            {
+                var searchLower = query.SearchTerm.ToLower();
+                queryable = queryable.Where(e =>
+                    e.FirstName.ToLower().Contains(searchLower) ||
+                    e.LastName.ToLower().Contains(searchLower) ||
+                    e.Email.ToLower().Contains(searchLower) ||
+                    e.Username.ToLower().Contains(searchLower));
+            }
+
+            // Apply sorting
+            if (!string.IsNullOrEmpty(query.SortBy))
+            {
+                queryable = query.SortBy.ToLower() switch
+                {
+                    "firstname" => query.SortDescending
+                        ? queryable.OrderByDescending(e => e.FirstName)
+                        : queryable.OrderBy(e => e.FirstName),
+                    "lastname" => query.SortDescending
+                        ? queryable.OrderByDescending(e => e.LastName)
+                        : queryable.OrderBy(e => e.LastName),
+                    "email" => query.SortDescending
+                        ? queryable.OrderByDescending(e => e.Email)
+                        : queryable.OrderBy(e => e.Email),
+                    "department" => query.SortDescending
+                        ? queryable.OrderByDescending(e => e.Department)
+                        : queryable.OrderBy(e => e.Department),
+                    "dateofjoining" => query.SortDescending
+                        ? queryable.OrderByDescending(e => e.DateOfJoining)
+                        : queryable.OrderBy(e => e.DateOfJoining),
+                    _ => queryable.OrderBy(e => e.EmployeeId)
+                };
+            }
+            else
+            {
+                queryable = queryable.OrderBy(e => e.EmployeeId);
+            }
+
+            // Get total count before pagination
+            var totalRecords = await queryable.CountAsync();
+
+            // Apply pagination
+            var employees = await queryable
+                .Skip((query.PageNumber - 1) * query.PageSize)
+                .Take(query.PageSize)
+                .ToListAsync();
+
+            var employeeDtos = _mapper.Map<List<EmployeeProfileDto>>(employees);
+
+            return new PagedResponseDto<EmployeeProfileDto>(
+                employeeDtos,
+                query.PageNumber,
+                query.PageSize,
+                totalRecords);
+        }
+
         public async Task<EmployeeProfileDto> UpdateEmployee(int employeeId, EmployeeUpdateDto dto)
         {
             var employee = await _employeeRepository.Get(employeeId);

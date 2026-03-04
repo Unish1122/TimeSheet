@@ -75,6 +75,14 @@ namespace FirstAPI.Controllers
             return Ok(result);
         }
 
+        [HttpGet("paginated")]
+        [Authorize(Roles = "HR,Admin")]
+        public async Task<ActionResult<PagedResponseDto<TimesheetResponseDto>>> GetPaginated([FromQuery] TimesheetQueryDto query)
+        {
+            var result = await _timesheetService.GetTimesheetsPaginated(query);
+            return Ok(result);
+        }
+
         [HttpPut("{id}/approve")]
         [Authorize(Roles = "HR,Admin")]
         public async Task<ActionResult<TimesheetResponseDto>> Approve(int id)

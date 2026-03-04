@@ -38,4 +38,11 @@ namespace FirstAPI.Models.DTOs
         [MaxLength(50)]
         public string? JobTitle { get; set; }
     }
+
+    public class EmployeeQueryDto : PaginationRequestDto
+    {
+        public string? Department { get; set; }
+        public string? JobTitle { get; set; }
+        public string? SearchTerm { get; set; }
+    }
 }

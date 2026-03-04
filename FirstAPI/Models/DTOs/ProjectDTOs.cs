@@ -50,4 +50,11 @@ namespace FirstAPI.Models.DTOs
         public bool IsActive { get; set; }
         public DateTime CreatedAt { get; set; }
     }
+
+    public class ProjectQueryDto : PaginationRequestDto
+    {
+        public string? ClientName { get; set; }
+        public bool? IsActive { get; set; }
+        public string? SearchTerm { get; set; }
+    }
 }

@@ -43,6 +43,14 @@ namespace FirstAPI.Controllers
             return Ok(result);
         }
 
+        [HttpGet("paginated")]
+        [Authorize(Roles = "HR,Admin")]
+        public async Task<ActionResult<PagedResponseDto<EmployeeProfileDto>>> GetPaginated([FromQuery] EmployeeQueryDto query)
+        {
+            var result = await _employeeService.GetEmployeesPaginated(query);
+            return Ok(result);
+        }
+
         [HttpPut("profile")]
         [Authorize(Roles = "Employee,HR,Admin")]
         public async Task<ActionResult<EmployeeProfileDto>> UpdateMyProfile([FromBody] EmployeeUpdateDto dto)

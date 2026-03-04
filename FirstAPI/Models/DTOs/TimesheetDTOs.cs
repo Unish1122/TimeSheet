@@ -51,4 +51,13 @@ namespace FirstAPI.Models.DTOs
         [MaxLength(500)]
         public string? Comments { get; set; }
     }
+
+    public class TimesheetQueryDto : PaginationRequestDto
+    {
+        public int? EmployeeId { get; set; }
+        public int? ProjectId { get; set; }
+        public DateTime? StartDate { get; set; }
+        public DateTime? EndDate { get; set; }
+        public string? Status { get; set; }
+    }
 }
