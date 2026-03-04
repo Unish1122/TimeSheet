@@ -10,6 +10,7 @@ namespace FirstAPI.Models
 
         [Required]
         [MaxLength(50)]
+        [EmailAddress]
         public string Username { get; set; } = string.Empty;
 
         [Required]

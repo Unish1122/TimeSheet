@@ -6,6 +6,7 @@ namespace FirstAPI.Models.DTOs
     {
         [Required]
         [MaxLength(50)]
+        [EmailAddress]
         public string Username { get; set; } = string.Empty;
 
         [Required]
@@ -41,6 +42,7 @@ namespace FirstAPI.Models.DTOs
     public class LoginRequestDto
     {
         [Required]
+        [EmailAddress]
         public string Username { get; set; } = string.Empty;
 
         [Required]
@@ -57,6 +59,7 @@ namespace FirstAPI.Models.DTOs
     public class ForgotPasswordDto
     {
         [Required]
+        [EmailAddress]
         public string Username { get; set; } = string.Empty;
 
         [Required]
